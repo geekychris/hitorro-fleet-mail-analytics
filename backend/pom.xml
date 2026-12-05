@@ -446,6 +446,10 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
         <!-- Jackson 3 (java.time is built in: no jsr310 module) -->
         <dependency>
             <groupId>tools.jackson.core</groupId>

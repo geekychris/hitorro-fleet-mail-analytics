@@ -10,8 +10,8 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 /**
  * CORS policy for {@code /api/**}. Value from
  * {@code mailanalytics.cors.allowed-origins}:
- * {@code "*"} (dev) allows any origin; empty locks to same-origin;
- * comma-separated list is an explicit allow-list.
+ * empty (the default) locks to same-origin; a comma-separated list is an
+ * explicit allow-list. A wildcard ({@code "*"}) is rejected at startup.
  */
 @Configuration
 public class CorsConfig implements WebMvcConfigurer {
@@ -21,6 +21,10 @@ public class CorsConfig implements WebMvcConfigurer {
     public CorsConfig(MailAnalyticsProperties props) {
         String o = props.getCors().getAllowedOrigins();
         this.origins = o == null ? "" : o.trim();
+        if (this.origins.contains("*")) {
+            throw new IllegalStateException(
+                    "mailanalytics.cors.allowed-origins must list explicit origins; wildcard is not allowed");
+        }
     }
 
     @Override

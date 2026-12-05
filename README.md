@@ -131,3 +131,12 @@ run retries the same batch.
   `hitorro-fleet-retrieval`.
 - NLP enrichment — belongs to `hitorro-jsontypesystem`'s jvs-enrich step,
   invoked by the mesh pipeline.
+
+## API security (HITORRO-23)
+
+`/api/**` requires `Authorization: Bearer <token>`. Set the token with
+`MAILANALYTICS_API_TOKEN` (`mailanalytics.security.api-token`); if unset, a random
+token is generated and logged at startup. CORS is same-origin only by default; to
+allow a dev frontend origin opt in explicitly, e.g.
+`MAILANALYTICS_CORS_ALLOWED_ORIGINS=http://localhost:5173` (wildcard `*` is refused).
+`/actuator/health` and `/actuator/info` stay public.

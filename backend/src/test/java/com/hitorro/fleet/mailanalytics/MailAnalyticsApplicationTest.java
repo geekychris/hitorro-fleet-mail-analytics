@@ -55,6 +55,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "spring.datasource.driver-class-name=org.h2.Driver",
         "spring.datasource.username=sa",
         "spring.datasource.password=",
+        "mailanalytics.security.api-token=test-token",
 })
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
@@ -132,7 +133,7 @@ class MailAnalyticsApplicationTest {
 
     @Test
     void healthEndpointReturnsJson() throws Exception {
-        mvc.perform(get("/api/health"))
+        mvc.perform(get("/api/health").header("Authorization", "Bearer test-token"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.status").value("ok"))
@@ -141,7 +142,7 @@ class MailAnalyticsApplicationTest {
 
     @Test
     void savedQueryRoundTripsAndRunReturnsJsonNodeAsPlainJson() throws Exception {
-        MvcResult created = mvc.perform(post("/api/saved-queries")
+        MvcResult created = mvc.perform(post("/api/saved-queries").header("Authorization", "Bearer test-token")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"reports\",\"dslJson\":\"{\\\"text\\\":\\\"quarterly\\\",\\\"limit\\\":5}\"}"))
                 .andExpect(status().isOk())
@@ -151,7 +152,7 @@ class MailAnalyticsApplicationTest {
                 .andReturn();
         long id = JSON.readTree(created.getResponse().getContentAsString()).get("id").asLong();
 
-        MvcResult run = mvc.perform(post("/api/saved-queries/" + id + "/run"))
+        MvcResult run = mvc.perform(post("/api/saved-queries/" + id + "/run").header("Authorization", "Bearer test-token"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andReturn();

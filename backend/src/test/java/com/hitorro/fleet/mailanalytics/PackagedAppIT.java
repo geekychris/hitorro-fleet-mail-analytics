@@ -66,7 +66,7 @@ class PackagedAppIT {
             // a component is {"status":..,"details":..} as on Jackson 2 (Jackson 3's getter order varies)
             assertThat(health).contains("\"db\":{\"status\":\"UP\",\"details\":{");
             HttpResponse<String> r = http.send(HttpRequest.newBuilder(
-                    URI.create("http://127.0.0.1:" + port + JSON_PATH)).build(), HttpResponse.BodyHandlers.ofString());
+                    URI.create("http://127.0.0.1:" + port + JSON_PATH)).header("Authorization", "Bearer it-token").build(), HttpResponse.BodyHandlers.ofString());
             assertThat(r.statusCode()).isEqualTo(JSON_STATUS);
             assertThat(r.body()).isEqualTo(JSON_BODY);
         } finally {
@@ -76,7 +76,7 @@ class PackagedAppIT {
     }
 
     /** Standalone profile: H2 under the temporary user.home; fleet-retrieval isn't needed to start. */
-    static final List<String> ARGS = List.of("--mailanalytics.retrieval.base-url=http://127.0.0.1:9");
+    static final List<String> ARGS = List.of("--mailanalytics.retrieval.base-url=http://127.0.0.1:9", "--mailanalytics.security.api-token=it-token");
     static final String JSON_PATH = "/api/saved-queries";
     static final int JSON_STATUS = 200;
     static final String JSON_BODY = "[]";

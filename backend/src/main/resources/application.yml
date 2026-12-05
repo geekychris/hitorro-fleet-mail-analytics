@@ -79,5 +79,10 @@ mailanalytics:
     webhook:
       timeout-ms: 10000
       max-retries: 3
+  security:
+    # Bearer token required on /api/**. Blank = a random token is generated at
+    # startup and logged once. Set MAILANALYTICS_API_TOKEN for a stable one.
+    api-token: ${MAILANALYTICS_API_TOKEN:}
   cors:
-    allowed-origins: "*"
+    # Same-origin only by default. Local dev opt-in: MAILANALYTICS_CORS_ALLOWED_ORIGINS=http://localhost:5173
+    allowed-origins: ${MAILANALYTICS_CORS_ALLOWED_ORIGINS:}
