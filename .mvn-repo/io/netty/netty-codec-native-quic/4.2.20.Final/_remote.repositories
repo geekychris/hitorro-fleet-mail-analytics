@@ -1,0 +1,8 @@
+#NOTE: This is a Maven Resolver internal implementation file, its format can be changed without prior notice.
+#Sat Dec 05 01:56:52 UTC 2026
+netty-codec-native-quic-4.2.20.Final-linux-aarch_64.jar>central=
+netty-codec-native-quic-4.2.20.Final-linux-x86_64.jar>central=
+netty-codec-native-quic-4.2.20.Final-osx-aarch_64.jar>central=
+netty-codec-native-quic-4.2.20.Final-osx-x86_64.jar>central=
+netty-codec-native-quic-4.2.20.Final-windows-x86_64.jar>central=
+netty-codec-native-quic-4.2.20.Final.pom>central=
