@@ -14,6 +14,7 @@ import org.springframework.test.web.servlet.MvcResult;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 /**
  * HITORRO-23: with no extra configuration the API must not allow any origin
@@ -45,6 +46,24 @@ class SecureByDefaultTest {
     @Test
     void unauthenticatedApiCallIsRefused() throws Exception {
         MvcResult res = mvc.perform(get("/api/suggestions")).andReturn();
-        assertThat(res.getResponse().getStatus()).isIn(401, 403);
+        assertThat(res.getResponse().getStatus()).isEqualTo(401);
+    }
+
+    @Test
+    void unauthenticatedPostIsRefused() throws Exception {
+        MvcResult res = mvc.perform(post("/api/suggestions/1/implemented")).andReturn();
+        assertThat(res.getResponse().getStatus()).isEqualTo(401);
+    }
+
+    @Test
+    void noTokenConfiguredFailsClosedEvenWithABearerHeader() throws Exception {
+        MvcResult res = mvc.perform(get("/api/suggestions").header("Authorization", "Bearer ")).andReturn();
+        assertThat(res.getResponse().getStatus()).isEqualTo(401);
+    }
+
+    @Test
+    void healthStaysOpen() throws Exception {
+        MvcResult res = mvc.perform(get("/actuator/health")).andReturn();
+        assertThat(res.getResponse().getStatus()).isEqualTo(200);
     }
 }

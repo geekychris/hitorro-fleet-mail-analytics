@@ -23,5 +23,7 @@ COPY --from=builder /src/backend/target/hitorro-fleet-mail-analytics-*.jar app.j
 ENV SPRING_PROFILES_ACTIVE=clustered
 ENV JAVA_OPTS="-Xms256m -Xmx1g"
 
+# Required at run time: MAILANALYTICS_API_TOKEN (bearer token for /api/**).
+# Without it every API call is refused with 401. Do not bake it into the image.
 EXPOSE 8100
 ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]

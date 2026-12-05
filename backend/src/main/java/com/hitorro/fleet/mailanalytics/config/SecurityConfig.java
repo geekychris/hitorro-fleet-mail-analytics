@@ -28,14 +28,12 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
-import java.security.SecureRandom;
-import java.util.HexFormat;
 
 /**
  * HITORRO-23: the mailbox API requires a bearer token
- * ({@code mailanalytics.security.api-token}). If none is configured a random
- * one is generated at startup and logged once, so a fresh checkout is never
- * open. Static SPA assets and {@code /actuator/health} stay public.
+ * ({@code mailanalytics.security.api-token}). Fail closed: if no token is
+ * configured, all {@code /api/**} requests are refused (nothing is generated or
+ * logged). Static SPA assets and {@code /actuator/health} stay public.
  */
 @Configuration
 public class SecurityConfig {
@@ -46,13 +44,13 @@ public class SecurityConfig {
     SecurityFilterChain apiSecurity(HttpSecurity http, MailAnalyticsProperties props) throws Exception {
         String configured = props.getSecurity().getApiToken();
         String token = configured == null ? "" : configured.trim();
+        byte[] expected = null; // null = fail closed: no request can authenticate
         if (token.isEmpty()) {
-            byte[] raw = new byte[24];
-            new SecureRandom().nextBytes(raw);
-            token = HexFormat.of().formatHex(raw);
-            log.warn("mailanalytics.security.api-token not set; generated API token for this run: {}", token);
+            log.warn("mailanalytics.security.api-token (MAILANALYTICS_API_TOKEN) is not set: "
+                    + "every /api/** request will be refused with 401 until a token is configured");
+        } else {
+            expected = token.getBytes(StandardCharsets.UTF_8);
         }
-        byte[] expected = token.getBytes(StandardCharsets.UTF_8);
 
         http
                 .csrf(AbstractHttpConfigurer::disable) // stateless bearer auth, no cookies
@@ -75,13 +73,14 @@ public class SecurityConfig {
     static final class BearerTokenFilter extends OncePerRequestFilter {
         private final byte[] expected;
 
+        /** @param expected the token bytes, or null to refuse everything */
         BearerTokenFilter(byte[] expected) { this.expected = expected; }
 
         @Override
         protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain)
                 throws ServletException, IOException {
             String h = req.getHeader("Authorization");
-            if (h != null && h.regionMatches(true, 0, "Bearer ", 0, 7)) {
+            if (expected != null && h != null && h.regionMatches(true, 0, "Bearer ", 0, 7)) {
                 byte[] given = h.substring(7).trim().getBytes(StandardCharsets.UTF_8);
                 if (MessageDigest.isEqual(given, expected)) {
                     SecurityContextHolder.getContext().setAuthentication(

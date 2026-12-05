@@ -16,6 +16,8 @@ kind: Secret
 metadata: { name: mail-analytics-secrets }
 type: Opaque
 stringData:
+  # Bearer token required on /api/**; unset = every API call gets 401. Use the same value on all replicas.
+  MAILANALYTICS_API_TOKEN: "change-me"
   MAILANALYTICS_DB_PASSWORD: "change-me"
   MAILANALYTICS_SMTP_PASSWORD: "change-me"
   MAILANALYTICS_IMAP_PASSWORD: "change-me"

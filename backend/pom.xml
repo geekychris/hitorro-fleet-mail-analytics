@@ -524,6 +524,11 @@
     <build>
         <plugins>
             <plugin>
+                <!-- 2.12.4 (the default) cannot run JUnit 5, so no unit test ran under mvn test/verify -->
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.2</version>
+            </plugin>
+            <plugin>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <configuration>
                     <parameters>true</parameters>

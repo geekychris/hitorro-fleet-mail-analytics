@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { suggestions } from '../api/client';
+import { authFetch, suggestions } from '../api/client';
 import Tile from '../components/Tile';
 
 // Per-suggestion-kind scaffold. What "Apply" means depends on the kind:
@@ -103,7 +103,7 @@ export default function Suggestions() {
   const reviewed = useMutation({ mutationFn: suggestions.reviewed, onSuccess: invalidate });
   const implemented = useMutation({
     mutationFn: (id: number) =>
-      fetch(`/api/suggestions/${id}/implemented`, { method: 'POST' }).then((r) => r.json()),
+      authFetch(`/api/suggestions/${id}/implemented`, { method: 'POST' }).then((r) => r.json()),
     onSuccess: () => { invalidate(); setExpandedId(null); }
   });
   const runNow = useMutation({ mutationFn: suggestions.runNow, onSuccess: invalidate });

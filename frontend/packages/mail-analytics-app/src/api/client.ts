@@ -1,7 +1,30 @@
+const TOKEN_KEY = 'mailanalytics.apiToken';
+
+/** Bearer token for /api/** (HITORRO-23). Kept in sessionStorage, per tab. */
+export function authHeaders(): Record<string, string> {
+  const t = sessionStorage.getItem(TOKEN_KEY);
+  return t ? { Authorization: `Bearer ${t}` } : {};
+}
+
+/** fetch() with the API token attached; on 401 asks for the token once and retries. */
+export async function authFetch(path: string, init?: RequestInit): Promise<Response> {
+  const go = () => fetch(path, { ...init, headers: { ...authHeaders(), ...(init?.headers || {}) } });
+  let resp = await go();
+  if (resp.status === 401) {
+    const t = typeof window !== 'undefined' ? window.prompt('API token (MAILANALYTICS_API_TOKEN):') : null;
+    if (t) {
+      sessionStorage.setItem(TOKEN_KEY, t.trim());
+      resp = await go();
+      if (resp.status === 401) sessionStorage.removeItem(TOKEN_KEY);
+    }
+  }
+  return resp;
+}
+
 export async function api<T = any>(path: string, init?: RequestInit): Promise<T> {
-  const resp = await fetch(path, {
-    headers: { 'Content-Type': 'application/json', ...(init?.headers || {}) },
-    ...init
+  const resp = await authFetch(path, {
+    ...init,
+    headers: { 'Content-Type': 'application/json', ...(init?.headers || {}) }
   });
   if (!resp.ok) throw new Error(`${resp.status} ${resp.statusText}: ${await resp.text()}`);
   const ct = resp.headers.get('content-type') || '';

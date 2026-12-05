@@ -135,8 +135,10 @@ run retries the same batch.
 ## API security (HITORRO-23)
 
 `/api/**` requires `Authorization: Bearer <token>`. Set the token with
-`MAILANALYTICS_API_TOKEN` (`mailanalytics.security.api-token`); if unset, a random
-token is generated and logged at startup. CORS is same-origin only by default; to
+`MAILANALYTICS_API_TOKEN` (`mailanalytics.security.api-token`). If unset the API fails
+closed: every `/api/**` call gets 401 (no token is generated or logged). The bundled
+web UI asks for the token once on the first 401 and keeps it in `sessionStorage` for the
+tab. In Kubernetes supply it from a Secret (`deploy/k8s.yaml`). CORS is same-origin only by default; to
 allow a dev frontend origin opt in explicitly, e.g.
 `MAILANALYTICS_CORS_ALLOWED_ORIGINS=http://localhost:5173` (wildcard `*` is refused).
 `/actuator/health` and `/actuator/info` stay public.
