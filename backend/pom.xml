@@ -446,6 +446,10 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
         <!-- Jackson 3 (java.time is built in: no jsr310 module) -->
         <dependency>
             <groupId>tools.jackson.core</groupId>
@@ -519,6 +523,11 @@
 
     <build>
         <plugins>
+            <plugin>
+                <!-- 2.12.4 (the default) cannot run JUnit 5, so no unit test ran under mvn test/verify -->
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.2</version>
+            </plugin>
             <plugin>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <configuration>

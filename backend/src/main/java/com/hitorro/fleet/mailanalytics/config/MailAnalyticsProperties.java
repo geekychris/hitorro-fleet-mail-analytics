@@ -26,6 +26,7 @@ public class MailAnalyticsProperties {
     private final Ingest ingest = new Ingest();
     private final Delivery delivery = new Delivery();
     private final Cors cors = new Cors();
+    private final Security security = new Security();
     private final Ai ai = new Ai();
 
     public String getMode() { return mode; }
@@ -35,6 +36,7 @@ public class MailAnalyticsProperties {
     public Ingest getIngest() { return ingest; }
     public Delivery getDelivery() { return delivery; }
     public Cors getCors() { return cors; }
+    public Security getSecurity() { return security; }
     public Ai getAi() { return ai; }
 
     /** Ollama binding for the summarizer. */
@@ -171,9 +173,16 @@ public class MailAnalyticsProperties {
         }
     }
 
+    public static class Security {
+        /** Bearer token required on {@code /api/**}. Blank = random token generated and logged at startup. */
+        private String apiToken = "";
+        public String getApiToken() { return apiToken; }
+        public void setApiToken(String apiToken) { this.apiToken = apiToken; }
+    }
+
     public static class Cors {
-        /** {@code "*"} = dev-open, empty = same-origin, else comma-separated. */
-        private String allowedOrigins = "*";
+        /** empty (default) = same-origin only, else comma-separated allow-list; {@code "*"} is refused. */
+        private String allowedOrigins = "";
         public String getAllowedOrigins() { return allowedOrigins; }
         public void setAllowedOrigins(String allowedOrigins) { this.allowedOrigins = allowedOrigins; }
     }
