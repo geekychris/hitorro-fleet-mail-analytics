@@ -59,12 +59,27 @@ Select with `--spring.profiles.active=standalone` (default) or `clustered`.
 
 ## Build
 
-```bash
-# Full build (backend + React bundle)
-mvn -pl hitorro-fleet-mail-analytics/backend -am clean install
+Needs JDK 21 and Maven. Run from the repository root.
 
-# Backend only (skips node/pnpm download + React build)
-mvn -pl hitorro-fleet-mail-analytics/backend -am clean install -Dskip.frontend=true
+```bash
+# Full build: React bundle, unit tests, packaged-jar test
+mvn clean verify
+
+# Backend only (skips the Node/pnpm download + React build)
+mvn clean verify -Dskip.frontend=true
+```
+
+The full build downloads Node 20.11.1 and pnpm 8.15.4, so it needs network access.
+It also rewrites `frontend/pnpm-lock.yaml`; don't commit that change
+(`git checkout -- frontend/pnpm-lock.yaml`).
+
+### Same checks as CI
+
+Jenkins `pr-check` runs the commands in [`cloudstack.build.yaml`](cloudstack.build.yaml).
+
+```bash
+cws build validate   # check the build file
+cws build run        # run its verify command (mvn -B -ntp clean verify)
 ```
 
 ## Run (standalone)
@@ -73,7 +88,7 @@ mvn -pl hitorro-fleet-mail-analytics/backend -am clean install -Dskip.frontend=t
 # 1. bring up fleet-retrieval on :8095 (see hitorro-fleet-retrieval README)
 # 2. then:
 export HT_HOME=~/hitorro
-java -jar hitorro-fleet-mail-analytics/backend/target/hitorro-fleet-mail-analytics-3.0.2.jar
+java -jar backend/target/hitorro-fleet-mail-analytics-3.0.2.jar
 ```
 
 Health: `GET http://localhost:8100/api/health`. React SPA served from `/`.

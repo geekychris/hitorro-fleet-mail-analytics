@@ -1,0 +1,19 @@
+# cloudstack.build.yaml — the one build definition: the SDLC sandbox, Jenkins pr-check and
+# `cws build run` all read it. Started from `cws build init` (maven-library); the template's
+# settings.xml heredoc is dropped because nothing here comes from hitorro-maven.
+# pr-check runs setup, build, test, lint, verify in that order. Every field is set on purpose:
+# an omitted one falls back to the template's command.
+stack: maven-library
+commands:
+    setup: mvn -B -ntp -v
+    build: mvn -B -ntp -q -Dskip.frontend=true clean compile
+    test: mvn -B -ntp -Dskip.frontend=true test
+    lint: echo 'no formatter configured'
+    # the React build, every unit test, then PackagedAppIT against the packaged jar
+    verify: mvn -B -ntp clean verify
+environment:
+    capabilities:
+        - claude-code
+        - git-tools
+        - java-21
+        - maven

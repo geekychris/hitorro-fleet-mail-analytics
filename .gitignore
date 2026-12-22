@@ -34,3 +34,7 @@ frontend/packages/*/dist/
 
 # Temp / scratch
 /tmp/
+
+# Local Maven repo of the CI sandbox; per-build HOME of jenkins/pr-check
+.mvn-repo/
+.cloudstack-home/
